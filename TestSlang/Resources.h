@@ -31,6 +31,7 @@ enum class DeltaType
 /*@brief base class for resource sara*/
 class Resources
 {
+    friend class ResourceChecker;
 protected:
     HeaderList m_headings;                                  /*!< file headers*/
     std::unordered_map<std::string, Binary> m_binaryMap;    /*!< binaries by header names*/
@@ -43,7 +44,7 @@ protected:
 
     void emplace(const BinHeader& a_header, const Binary& a_binary);
     void emplace(BinHeader&& a_header, const Binary& a_binary);
-    void emplace(BinHeader&& a_header, const Binary&& a_binary);
+    void emplace(BinHeader&& a_header, Binary&& a_binary);
 
 public:   
     virtual ~Resources() = default;
@@ -54,7 +55,7 @@ public:
         DeltaType type;
     };
 
-    std::vector<Delta> diff(const HeaderList& a_header);
+    std::vector<Delta> diff(const Resources& a_resources)const;
     void merge(const Resources& a_other);
 
     constexpr size_t headerCount()const { return m_headings.size(); }

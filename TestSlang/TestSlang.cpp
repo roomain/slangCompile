@@ -7,6 +7,8 @@
 #include <array>
 #include "slang_compilation.h"
 #include "ResourceFile.h"
+#include "SlangCompiler.h"
+#include "ResourceChecker.h"
 #include <crc32c/crc32c.h>
 
 #pragma warning(push)
@@ -59,6 +61,7 @@ void loadBinary()
 	}
 
 }
+
 
 void listShaders()
 {
@@ -123,11 +126,21 @@ int main()
 {
 	auto path = std::filesystem::current_path();
 	std::cout << "Current path: " << path.string() << "\n";
-	//listFiles(path.string());
-	listShaders();
-	loadBinary();
-	testCompilationSlang();
-    slang::shutdown();
+	////listFiles(path.string());
+	//listShaders();
+	//loadBinary();
+	//testCompilationSlang();
+    
+	SlangCompiler compiler;
+	std::vector<std::string> extend{ ".slang" };
+	ResourceChecker resourceChecker(extend, path.string() + R"(\..\shader_diff)");
+	ResourceFile resFile;
+	resFile.loadAllFile("resource.res");
+	auto cmp = resourceChecker.compare(resFile);
+	resourceChecker.mergeTo(resFile, compiler);
+	resFile.saveAs("resource2.res");
+	auto cmp2 = resourceChecker.compare(resFile);
+	slang::shutdown();
 
 	testbson();
 

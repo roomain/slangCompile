@@ -146,8 +146,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="BsonDocument.cpp" />
+    <ClCompile Include="ResourceChecker.cpp" />
     <ClCompile Include="ResourceFile.cpp" />
     <ClCompile Include="Resources.cpp" />
+    <ClCompile Include="SlangCompiler.cpp" />
     <ClCompile Include="slang_compilation.cpp" />
     <ClCompile Include="slang_info.cpp" />
     <ClCompile Include="TestSlang.cpp" />
@@ -155,8 +157,10 @@
   <ItemGroup>
     <ClInclude Include="BsonDocument.h" />
     <ClInclude Include="dynamic_resources.h" />
+    <ClInclude Include="ResourceChecker.h" />
     <ClInclude Include="ResourceFile.h" />
     <ClInclude Include="Resources.h" />
+    <ClInclude Include="SlangCompiler.h" />
     <ClInclude Include="slang_compilation.h" />
     <ClInclude Include="slang_info.h" />
   </ItemGroup>

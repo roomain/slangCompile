@@ -44,7 +44,7 @@ void Resources::emplace(const BinHeader& a_header, const Binary& a_binary)
     m_binaryMap[std::string(a_header.filename.data())] = a_binary;
 }
 
-void Resources::emplace(BinHeader&& a_header, const Binary&& a_binary)
+void Resources::emplace(BinHeader&& a_header, Binary&& a_binary)
 {
     if (auto iter = std::ranges::find_if(m_headings, [&a_header](auto&& header)
         { return std::string(header.filename.data()) == std::string(a_header.filename.data()); });
@@ -66,14 +66,15 @@ void Resources::clear()
     m_headings.clear();
 }
 
-std::vector<Resources::Delta> Resources::diff(const HeaderList& a_header)
+std::vector<Resources::Delta> Resources::diff(const Resources& a_resources)const
 {
     std::vector<Delta> changeList;
 
     // get updated and new
-    for (const auto& header : a_header)
+    for (const auto& header : a_resources.m_headings)
     {
-        if (auto iter = std::ranges::find_if(m_headings, [&header](auto&& curHeader) { return std::string(curHeader.filename.data()) == std::string(header.filename.data()); });
+        if (auto iter = std::ranges::find_if(m_headings, [&header](auto&& curHeader) { 
+            return std::string(curHeader.filename.data()) == std::string(header.filename.data()); });
             (iter != m_headings.cend() && iter->crc != header.crc) || iter == m_headings.cend())
         {
             changeList.emplace_back(
@@ -86,8 +87,8 @@ std::vector<Resources::Delta> Resources::diff(const HeaderList& a_header)
     //get removed
     for (const auto& header : m_headings)
     {
-        if (auto iter = std::ranges::find_if(a_header, [&header](auto&& curHeader) { return std::string(curHeader.filename.data()) == std::string(header.filename.data()); });
-            iter == m_headings.cend())
+        if (auto iter = std::ranges::find_if(a_resources.m_headings, [&header](auto&& curHeader) { return std::string(curHeader.filename.data()) == std::string(header.filename.data()); });
+            iter == a_resources.m_headings.cend())
         {
             changeList.emplace_back(
                 header,
@@ -101,7 +102,7 @@ std::vector<Resources::Delta> Resources::diff(const HeaderList& a_header)
 
 void Resources::merge(const Resources& a_other)
 {
-    auto diffData = diff(a_other.m_headings);
+    auto diffData = diff(a_other);
     for (const auto& changeFile : diffData)
     {
         switch (changeFile.type)
