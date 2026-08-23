@@ -1,18 +1,9 @@
 #pragma once
 
-#include <concepts>
-#include <functional>
-#include <vector>
-#include <unordered_map>
+
 #include <string>
 #include "Resources.h"
 #include <fstream>
-
-template<typename T>
-concept binary_constructible = requires(const std::vector<char>&a_data) {
-    T(a_data);
-};
-
 
 /*File resouces*/
 /* goal is to find and check file modification fast*/

@@ -21,6 +21,7 @@ private:
 
 public:
 	SlangCompiler();
+	virtual ~SlangCompiler();
 
 	SlangCompiler(const SlangCompiler&) = delete;
 	SlangCompiler(SlangCompiler&&)noexcept = delete;

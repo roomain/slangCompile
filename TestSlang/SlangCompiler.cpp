@@ -18,6 +18,11 @@ SlangCompiler::SlangCompiler()
 	m_ctx.globalSession->createSession(session.sessionDesc, m_ctx.session.writeRef());
 }
 
+SlangCompiler::~SlangCompiler()
+{
+	slang::shutdown();
+}
+
 Binary SlangCompiler::compile(const std::string& a_filename)
 {
 	Slang::ComPtr<slang::IBlob> diagnostics;
