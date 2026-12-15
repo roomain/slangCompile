@@ -3,5 +3,8 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="ResourceExplorer/ResourceExplorer.vcxproj" Id="ca416da0-b49e-4cb7-8dd0-6f00dfb6e029">
+    <Platform Project="x64" />
+  </Project>
   <Project Path="TestSlang/TestSlang.vcxproj" Id="0b18f81e-9058-4513-ad1b-a2aac6528b69" />
 </Solution>

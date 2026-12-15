@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ImportGroup Label="PropertySheets" />
-  <PropertyGroup Label="UserMacros">  
-    <SLANG_DIR Condition="exists('D:\ProjetsGit\VkEngine')">D:\ProjetsGit\VkEngine\thirdparty\install_slang</SLANG_DIR>
-    <SLANG_DIR Condition="exists('C:\ProjetsGit\VkEngine')">C:\ProjetsGit\VkEngine\thirdparty\install_slang</SLANG_DIR>
-    <SLANG_INC>$(SLANG_DIR)\include</SLANG_INC>
-    <SLANG_LIB>$(SLANG_DIR)\lib\$(Configuration)</SLANG_LIB>
-    <SLANG_BIN>$(SLANG_DIR)\bin\$(Configuration)</SLANG_BIN>
+  <PropertyGroup Label="UserMacros">
+    <SLANG_DIR>$(SolutionDir)install_slang</SLANG_DIR>
+    <SLANG_INC>$(SLANG_DIR)\$(Configuration)\include</SLANG_INC>
+    <SLANG_LIB>$(SLANG_DIR)\$(Configuration)\lib</SLANG_LIB>
+    <SLANG_BIN>$(SLANG_DIR)\$(Configuration)\bin</SLANG_BIN>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
@@ -15,14 +14,11 @@
     <Link>
       <AdditionalLibraryDirectories>$(SLANG_LIB);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>slang-compiler.lib;slang-rt.lib;%(AdditionalDependencies)</AdditionalDependencies>
-    </Link>    
-    <PreBuildEvent>
-      <Command>copy /Y $(SLANG_BIN)\slang.dll $(OutDir) </Command>
-    </PreBuildEvent>
-    <PostBuildEvent>
-      <Command></Command>
-    </PostBuildEvent>
+    </Link>     
   </ItemDefinitionGroup>
+  <Target Name="CopySlangDll" AfterTargets="Build">
+    <Copy SourceFiles="$(SLANG_BIN)\slang-compiler.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
   <ItemGroup>
     <BuildMacro Include="SLANG_DIR">
       <Value>$(SLANG_DIR)</Value>

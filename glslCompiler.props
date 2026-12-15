@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ImportGroup Label="PropertySheets" />  
+  <PropertyGroup Label="UserMacros">
+    <GLSLANG_DIR>$(SolutionDir)install_glslang</GLSLANG_DIR>
+    <GLSLANG_INC>$(GLSLANG_DIR)\$(Configuration)\include</GLSLANG_INC>
+    <GLSLANG_LIB>$(GLSLANG_DIR)\$(Configuration)\lib</GLSLANG_LIB>
+    <GLSLANG_BIN>$(GLSLANG_DIR)\$(Configuration)\bin</GLSLANG_BIN>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(GLSLANG_INC);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(GLSLANG_LIB);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies Condition="'$(Configuration)' == 'Debug'">glslangd.lib;glslang-default-resource-limitsd.lib;SPIRVd.lib;SPIRV-Toolsd.lib;SPIRV-Toolsd.lib;SPIRV-Tools-diffd.lib;SPIRV-Tools-linkd.lib;SPIRV-Tools-lintd.lib;SPIRV-Tools-optd.lib;SPIRV-Tools-reduced.lib;SPIRV-Tools-sharedd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies Condition="'$(Configuration)' == 'Release'">glslang.lib;glslang-default-resource-limits.lib;SPIRV.lib;SPIRV-Tools.lib;SPIRV-Tools.lib;SPIRV-Tools-diff.lib;SPIRV-Tools-link.lib;SPIRV-Tools-lint.lib;SPIRV-Tools-opt.lib;SPIRV-Tools-reduce.lib;SPIRV-Tools-shared.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <PostBuildEvent>
+      <Command></Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>  
+  <Target Name="CopyGSLANGDll" AfterTargets="Build">
+    <Copy Condition="'$(Configuration)' == 'Debug'" SourceFiles="$(GLSLANG_BIN)\SPIRV-Tools-sharedd.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy Condition="'$(Configuration)' == 'Release'" SourceFiles="$(GLSLANG_BIN)\SPIRV-Tools-shared.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
+    <BuildMacro Include="GLSLANG_DIR">
+      <Value>$(GLSLANG_DIR)</Value>
+    </BuildMacro>
+    <BuildMacro Include="GLSLANG_INC">
+      <Value>$(GLSLANG_INC)</Value>
+    </BuildMacro>
+    <BuildMacro Include="GLSLANG_LIB">
+      <Value>$(GLSLANG_LIB)</Value>
+    </BuildMacro>
+    <BuildMacro Include="GLSLANG_BIN">
+      <Value>$(GLSLANG_BIN)</Value>
+    </BuildMacro>
+  </ItemGroup>
+</Project>

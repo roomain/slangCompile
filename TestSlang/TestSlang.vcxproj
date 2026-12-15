@@ -68,12 +68,18 @@
     <Import Project="..\slang.props" />
     <Import Project="..\crc32c.props" />
     <Import Project="..\libbson.props" />
+    <Import Project="..\spirv_reflect.props" />
+    <Import Project="..\vulkan.props" />
+    <Import Project="..\glslCompiler.props" />
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
     <Import Project="..\slang.props" />
     <Import Project="..\crc32c.props" />
     <Import Project="..\libbson.props" />
+    <Import Project="..\spirv_reflect.props" />
+    <Import Project="..\vulkan.props" />
+    <Import Project="..\glslCompiler.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -145,24 +151,24 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="BsonDocument.cpp" />
-    <ClCompile Include="ResourceChecker.cpp" />
-    <ClCompile Include="ResourceFile.cpp" />
-    <ClCompile Include="Resources.cpp" />
-    <ClCompile Include="SlangCompiler.cpp" />
-    <ClCompile Include="slang_compilation.cpp" />
-    <ClCompile Include="slang_info.cpp" />
+    <ClCompile Include="crc_compute.cpp" />
+    <ClCompile Include="ReflectionDisplay.cpp" />
+    <ClCompile Include="ShaderGLSLCompiler.cpp" />
+    <ClCompile Include="ShaderSlangCompiler.cpp" />
+    <ClCompile Include="ShaderVulkanReflection.cpp" />
     <ClCompile Include="TestSlang.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="BsonDocument.h" />
-    <ClInclude Include="dynamic_resources.h" />
-    <ClInclude Include="ResourceChecker.h" />
-    <ClInclude Include="ResourceFile.h" />
-    <ClInclude Include="Resources.h" />
-    <ClInclude Include="SlangCompiler.h" />
-    <ClInclude Include="slang_compilation.h" />
-    <ClInclude Include="slang_info.h" />
+    <ClInclude Include="BinaryData.h" />
+    <ClInclude Include="BinaryFile.h" />
+    <ClInclude Include="Compiler.h" />
+    <ClInclude Include="crc_compute.h" />
+    <ClInclude Include="ReflectionDisplay.h" />
+    <ClInclude Include="Resource.h" />
+    <ClInclude Include="ShaderGLSLCompiler.h" />
+    <ClInclude Include="ShaderDataDescription.h" />
+    <ClInclude Include="ShaderSlangCompiler.h" />
+    <ClInclude Include="ShaderVulkanReflection.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

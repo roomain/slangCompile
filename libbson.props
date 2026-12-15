@@ -2,12 +2,10 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ImportGroup Label="PropertySheets" />
   <PropertyGroup Label="UserMacros">
-    <LIBSON_BASE_DIR Condition="exists('D:\ProjetsGit\VkEngine')">D:\ProjetsGit\VkEngine\thirdparty</LIBSON_BASE_DIR>
-    <LIBSON_BASE_DIR Condition="exists('C:\ProjetsGit\VkEngine')">C:\ProjetsGit\VkEngine\thirdparty</LIBSON_BASE_DIR>
-    <LIBSON_DIR>$(LIBSON_BASE_DIR)\install_libbson</LIBSON_DIR>
-    <LIBSON_INC>$(LIBSON_DIR)\include</LIBSON_INC>
-    <LIBSON_LIB>$(LIBSON_DIR)\lib\$(Configuration)</LIBSON_LIB>
-    <LIBSON_BIN>$(LIBSON_DIR)\bin\$(Configuration)</LIBSON_BIN>
+    <LIBSON_DIR>$(SolutionDir)install_libbson</LIBSON_DIR>
+    <LIBSON_INC>$(LIBSON_DIR)\$(Configuration)\include</LIBSON_INC>
+    <LIBSON_LIB>$(LIBSON_DIR)\$(Configuration)\lib</LIBSON_LIB>
+    <LIBSON_BIN>$(LIBSON_DIR)\$(Configuration)\bin</LIBSON_BIN>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
@@ -22,9 +20,6 @@
     <Copy SourceFiles="$(LIBSON_BIN)\libbson-1.0.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
   <ItemGroup>
-    <BuildMacro Include="LIBSON_BASE_DIR">
-      <Value>$(LIBSON_BASE_DIR)</Value>
-    </BuildMacro>
     <BuildMacro Include="LIBSON_DIR">
       <Value>$(LIBSON_DIR)</Value>
     </BuildMacro>

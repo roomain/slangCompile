@@ -5,146 +5,93 @@
 #include <filesystem>
 #include <string>
 #include <array>
-#include "slang_compilation.h"
-#include "ResourceFile.h"
-#include "SlangCompiler.h"
-#include "ResourceChecker.h"
-#include <crc32c/crc32c.h>
+#include <chrono>
+#include "Resource.h"
+#include "ShaderDataDescription.h"
+#include "ShaderGLSLCompiler.h"
+#include "ShaderSlangCompiler.h"
+#include "ReflectionDisplay.h"
 
-#pragma warning(push)
-#pragma warning( disable : 4005 )
-#include "BsonDocument.h"
-#include <slang.h>
-#pragma warning(pop)
-
-void listFiles(const std::filesystem::path& directory)
+void serialize(std::ofstream& a_file, const ShaderDescription& a_desc)
 {
-	for (auto const& entry : std::filesystem::recursive_directory_iterator{ directory })
-	{
-		if (entry.is_regular_file())
-		{
-			std::cout << entry.path().filename() << "\n";
-		}
-	}
+	a_file.write(reinterpret_cast<const char*>(&a_desc), sizeof(ShaderDescription));
 }
 
-uint32_t computeCRC(const std::string& filename)
+ShaderDescription deserialize(std::ifstream& a_file)
 {
-	std::ifstream file(filename, std::ios_base::ate);
-	size_t fileSize = file.tellg();
-	file.seekg(0);
-	Binary bin(fileSize);
-	file.read(bin.data(), fileSize);
-	return crc32c::Crc32c(bin.data(), fileSize);
+	ShaderDescription desc;
+	a_file.read(reinterpret_cast<char*>(&desc), sizeof(ShaderDescription));
+	return desc;
 }
 
-void loadBinary()
+const std::vector<std::string> g_shaderExt = {
+				".slang",
+				".vert",
+				".tesc",
+				".tese",
+				".geom",
+				".frag",
+				".comp",
+				".task",
+				".mesh",
+};
+
+class ResourcesLogging : public IResourcesLogging
 {
-	std::cout << "----------------------------------\n";
-	std::cout << "Load resource file : resource.res \n";
-	ResourceFile resFile;
-	resFile.loadHeaders("resource.res");
-	std::cout << "Header count: " << resFile.headerCount() << "\n";
-	for (const auto& head : resFile)
+public:
+	void logCompileError(const std::string& a_message) override
 	{
-		std::cout << "File: " << std::string(head.filename.data()) << "\n";
-		std::cout << "CRC: " << head.crc << "\n\n";
-	}
-	resFile.loadBinaries();
-	std::cout << "Binary count: " << resFile.binayCount() << "\n";
-	for (const auto& head : resFile)
-	{
-		if (auto iter = resFile.findBinary(head.filename.data()); iter != resFile.binaryEnd())
-		{
-			std::cout << "Binary: " << iter->first << "\nSize: " << iter->second.size() << " bytes\n";
-		}
+		std::cerr << "Compile Error: " << a_message << "\n";
 	}
 
-}
-
-
-void listShaders()
-{
-	auto path = std::filesystem::current_path();
-	std::filesystem::path directory(path.string() + R"(\..\shader)");
-	ResourceFile resFile;
-	if (std::filesystem::exists(directory))
+	void range(const unsigned int a_range, const unsigned int a_current)override
 	{
-		for (auto const& entry : std::filesystem::recursive_directory_iterator{ directory })
-		{
-			if (entry.is_regular_file() && entry.path().extension() == ".slang")
-			{
-				
-				if (Binary bin; compileSlang(entry.path().string(), bin))
-				{
-					resFile.emplace(entry.path().filename().string(),
-						computeCRC(entry.path().string()),
-						bin);
-				}
-				std::cout << entry.path().filename() << "\n";
-
-			}
-		}
-		std::cout << "Save resource file : resource.res \n";
-		resFile.saveAs("resource.res");
+		float percent = static_cast<float>(a_current) / static_cast<float>(a_range) * 100;
+		std::cout << "\r" << static_cast<int>(percent) << " %" << std::flush;
 	}
-	else
-	{
-		std::cerr << directory.string() << " not exists!\n";
-	}
-}
-
-void testCompilationSlang()
-{
-	auto path = std::filesystem::current_path();
-	std::vector<char> binarySharder;
-	compileSlang(path.string() + R"(\..\shader\shader.slang)", binarySharder);
-}
-
-void testbson()
-{
-	{
-		std::vector<uint8_t> binary{ 'a', 'c', 't' };
-		BsonDocument writer("test.bson");
-		writer.add("test", 5, binary);
-		if (!writer.save())
-			std::cerr << "Can't save " << writer.filename() << std::endl;
-	}
-	uint32_t crc = 0;
-	std::vector<uint8_t> readBin;
-	BsonDocument reader("test.bson");
-	reader.read("test", crc, readBin);
-	std::cout << "Read:\n";
-	std::cout << "\tcrc: " << crc << "\n";
-	std::cout << "\tbinary: {";
-	for (auto character : readBin)
-		std::cout << " " << (char)character;
-	std::cout << " }";
-}
+};
 
 int main()
 {
 	auto path = std::filesystem::current_path();
 	std::cout << "Current path: " << path.string() << "\n";
-	////listFiles(path.string());
-	//listShaders();
-	//loadBinary();
-	//testCompilationSlang();
-    
-	SlangCompiler compiler;
-	std::vector<std::string> extend{ ".slang" };
-	ResourceChecker resourceChecker(extend, path.string() + R"(\..\shader_diff)");
-	ResourceFile resFile;
-	resFile.loadAllFile("resource.res");
-	auto cmp = resourceChecker.compare(resFile);
-	resourceChecker.mergeTo(resFile, compiler);
-	resFile.saveAs("resource2.res");
-	auto cmp2 = resourceChecker.compare(resFile);
-	slang::shutdown();
 
-	testbson();
+	BinaryCodec<ShaderDescription> codec
+	{
+		serialize, deserialize
+	};
 
+	ResourcesLogging logger;
 
+	// pb pour fichier shader dont la compilation génère plusieurs shaders !!!!
+	// A corriger car soucis dans comparaison
+	Resource shaderRes("ShaderResource.res", 1, codec);
+	shaderRes.addCompiler<ShaderGLSLCompiler>(".vert");
+	shaderRes.addCompiler<ShaderGLSLCompiler>(".tesc");
+	shaderRes.addCompiler<ShaderGLSLCompiler>(".tese");
+	shaderRes.addCompiler<ShaderGLSLCompiler>(".geom");
+	shaderRes.addCompiler<ShaderGLSLCompiler>(".frag");
+	shaderRes.addCompiler<ShaderGLSLCompiler>(".comp");
+	shaderRes.addCompiler<ShaderGLSLCompiler>(".task");
+	shaderRes.addCompiler<ShaderGLSLCompiler>(".mesh");
+	shaderRes.addCompiler<ShaderSlangCompiler>(".slang");
+
+	std::chrono::time_point<std::chrono::steady_clock> start = std::chrono::steady_clock::now();
+	shaderRes.update(logger, path.string() + R"(\..\shader_diff)", g_shaderExt);
+	auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+	std::cout << "\n\nUpdate duration: " << duration << "ms\n\n\n";
+
+	if (shaderRes.isLoaded())
+	{
+		size_t index = 0;
+		for (auto descIter = shaderRes.cbegin(); descIter != shaderRes.cend(); ++descIter)
+		{
+			reflectionDisplay(shaderRes.read(index), *descIter);
+			++index;
+			std::cout << "\n";
+		}
+	}
+	return 0;
 }
 
 // Exécuter le programme : Ctrl+F5 ou menu Déboguer > Exécuter sans débogage

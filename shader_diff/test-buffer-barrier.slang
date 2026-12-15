@@ -1,5 +1,14 @@
 // buffer-barrier-test.slang
 
+struct PushConstants
+{
+    float4x4 model;
+    float4 color;
+};
+
+[[vk::push_constant]]
+PushConstants pc;
+
 [shader("compute")]
 [numthreads(4,1,1)]
 void computeA(

@@ -1,0 +1,15 @@
+<RCC>
+  <qresource prefix="ResourceExplorer">
+    <file>binding.png</file>
+    <file>definition.png</file>
+    <file>pushConstant.png</file>
+    <file>variable.png</file>
+    <file>computeShader.png</file>
+    <file>fragmentShader.png</file>
+    <file>geometryShader.png</file>
+    <file>meshShader.png</file>
+    <file>rayTracingShader.png</file>
+    <file>tesselationShader.png</file>
+    <file>vertexShader.png</file>
+  </qresource>
+</RCC>
