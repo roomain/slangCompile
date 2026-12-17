@@ -50,11 +50,30 @@ void ShaderVulkanReflection::setupInputBindings()
 
 	if (!bindingInReflect.empty())
 	{
-		VkPipelineVertexInputStateCreateInfo input = createPipelineVertexInputState();
-		for (auto pBindingReflect : bindingInReflect)
+		if (m_shaderStage == VK_SHADER_STAGE_VERTEX_BIT)
 		{
-			//todo
+			VkPipelineVertexInputStateCreateInfo input = createPipelineVertexInputState();
+			for (auto pBindingReflect : bindingInReflect)
+			{
+				if (pBindingReflect->name == nullptr || !std::string(pBindingReflect->name).empty() && pBindingReflect->built_in < 0)
+				{
+					//
+				}
+			}
 		}
+		else
+		{
+			// todo
+			for (auto pBindingReflect : bindingInReflect)
+			{
+				if (pBindingReflect->name == nullptr || !std::string(pBindingReflect->name).empty() && pBindingReflect->built_in < 0)
+				{
+					//
+				}
+			}
+		}
+
+		
 	}
 }
 
@@ -70,8 +89,10 @@ void ShaderVulkanReflection::setupOutputBindings()
 	{
 		for (auto pBindingReflect : bindingOutReflect)
 		{
-			//pBindingReflect->location;
-			//todo
+			if (pBindingReflect->name == nullptr || !std::string(pBindingReflect->name).empty() && pBindingReflect->built_in < 0)
+			{
+				//
+			}
 		}
 	}
 }
@@ -86,17 +107,15 @@ void ShaderVulkanReflection::setupUniformBinding()
 
 	if (!bindingReflect.empty())
 	{
-		switch (m_shaderStage)
-		{
-
-		}
 
 		for (auto pBindingReflect : bindingReflect)
 		{
-			m_uniformBindings.emplace_back(initDescriptorSetLayoutBinding(
-				convert(pBindingReflect->descriptor_type), m_shaderStage, pBindingReflect->binding, pBindingReflect->count
-			));
-			// todo if sampler ?
+			if (pBindingReflect->name == nullptr || !std::string(pBindingReflect->name).empty())
+			{
+				m_uniformBindings.emplace_back(initDescriptorSetLayoutBinding(
+					convert(pBindingReflect->descriptor_type), m_shaderStage, pBindingReflect->binding, pBindingReflect->count
+				));
+			}
 		}
 	}
 }
@@ -111,14 +130,18 @@ void ShaderVulkanReflection::setupPushConstants()
 
 	if (!pushConst.empty())
 	{
-		VkPushConstantRange pushConstant{
-			.stageFlags = static_cast<VkShaderStageFlags>(m_shaderStage),
-			.offset = 0
-		};
 
 		for (auto pBindingReflect : pushConst)
 		{
-			pushConstant.size = pBindingReflect->size;
+			if (pBindingReflect->name == nullptr || !std::string(pBindingReflect->name).empty())
+			{
+
+				VkPushConstantRange pushConstant{
+					.stageFlags = static_cast<VkShaderStageFlags>(m_shaderStage),
+					.offset = 0,
+					.size = pBindingReflect->size
+				};
+			}
 		}
 	}
 }
@@ -137,6 +160,7 @@ ShaderVulkanReflection::ShaderVulkanReflection(const Binary& a_data, const Shade
 	switch (m_shaderStage)
 	{
 	case VK_SHADER_STAGE_VERTEX_BIT:
+	case VK_SHADER_STAGE_COMPUTE_BIT:
 		setupInputBindings();
 		break;
 
