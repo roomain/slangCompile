@@ -48,6 +48,7 @@ Build/
 build-*/
 x64/
 .vs/
+install_*/
 
 # CMake generated files
 CMakeFiles/

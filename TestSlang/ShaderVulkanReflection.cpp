@@ -39,11 +39,107 @@
 	return VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 }
 
+[[nodiscard]] constexpr VkFormat convert(const SpvReflectFormat a_format)
+{
+	switch (a_format)
+	{
+	case SPV_REFLECT_FORMAT_UNDEFINED:
+		return VK_FORMAT_UNDEFINED;
+	case SPV_REFLECT_FORMAT_R16_UINT:
+		return VK_FORMAT_R16_UINT;
+	case SPV_REFLECT_FORMAT_R16_SINT:
+		return VK_FORMAT_R16_SINT;
+	case SPV_REFLECT_FORMAT_R16_SFLOAT:
+		return VK_FORMAT_R16_SFLOAT;
+	case SPV_REFLECT_FORMAT_R16G16_UINT:
+		return VK_FORMAT_R16G16_UINT;
+	case SPV_REFLECT_FORMAT_R16G16_SINT:
+		return VK_FORMAT_R16G16_SINT;
+	case SPV_REFLECT_FORMAT_R16G16_SFLOAT:
+		return VK_FORMAT_R16G16_SFLOAT;
+	case SPV_REFLECT_FORMAT_R16G16B16_UINT:
+		return VK_FORMAT_R16G16B16_UINT;
+	case SPV_REFLECT_FORMAT_R16G16B16_SINT:
+		return VK_FORMAT_R16G16B16_SINT;
+	case SPV_REFLECT_FORMAT_R16G16B16_SFLOAT:
+		return VK_FORMAT_R16G16B16_SFLOAT;
+	case SPV_REFLECT_FORMAT_R16G16B16A16_UINT:
+		return VK_FORMAT_R16G16B16A16_UINT;
+	case SPV_REFLECT_FORMAT_R16G16B16A16_SINT:
+		return VK_FORMAT_R16G16B16A16_SINT;
+	case SPV_REFLECT_FORMAT_R16G16B16A16_SFLOAT:
+		return VK_FORMAT_R16G16B16A16_SFLOAT;
+	case SPV_REFLECT_FORMAT_R32_UINT:
+		return VK_FORMAT_R32_UINT;
+	case SPV_REFLECT_FORMAT_R32_SINT:
+		return VK_FORMAT_R32_SINT;
+	case SPV_REFLECT_FORMAT_R32_SFLOAT:
+		return VK_FORMAT_R32_SFLOAT;
+	case SPV_REFLECT_FORMAT_R32G32_UINT:
+		return VK_FORMAT_R32G32_UINT;
+	case SPV_REFLECT_FORMAT_R32G32_SINT:
+		return VK_FORMAT_R32G32_SINT;
+	case SPV_REFLECT_FORMAT_R32G32_SFLOAT:
+		return VK_FORMAT_R32G32_SFLOAT;
+	case SPV_REFLECT_FORMAT_R32G32B32_UINT:
+		return VK_FORMAT_R32G32B32_UINT;
+	case SPV_REFLECT_FORMAT_R32G32B32_SINT:
+		return VK_FORMAT_R32G32B32_SINT;
+	case SPV_REFLECT_FORMAT_R32G32B32_SFLOAT:
+		return VK_FORMAT_R32G32B32_SFLOAT;
+	case SPV_REFLECT_FORMAT_R32G32B32A32_UINT:
+		return VK_FORMAT_R32G32B32A32_UINT;
+	case SPV_REFLECT_FORMAT_R32G32B32A32_SINT:
+		return VK_FORMAT_R32G32B32A32_SINT;
+	case SPV_REFLECT_FORMAT_R32G32B32A32_SFLOAT:
+		return VK_FORMAT_R32G32B32A32_SFLOAT;
+	case SPV_REFLECT_FORMAT_R64_UINT:
+		return VK_FORMAT_R64_UINT;
+	case SPV_REFLECT_FORMAT_R64_SINT:
+		return VK_FORMAT_R64_SINT;
+	case SPV_REFLECT_FORMAT_R64_SFLOAT:
+		return VK_FORMAT_R64_SFLOAT;
+	case SPV_REFLECT_FORMAT_R64G64_UINT:
+		return VK_FORMAT_R64G64_UINT;
+	case SPV_REFLECT_FORMAT_R64G64_SINT:
+		return VK_FORMAT_R64G64_SINT;
+	case SPV_REFLECT_FORMAT_R64G64_SFLOAT:
+		return VK_FORMAT_R64G64_SFLOAT;
+	case SPV_REFLECT_FORMAT_R64G64B64_UINT:
+		return VK_FORMAT_R64G64B64_UINT;
+	case SPV_REFLECT_FORMAT_R64G64B64_SINT:
+		return VK_FORMAT_R64G64B64_SINT;
+	case SPV_REFLECT_FORMAT_R64G64B64_SFLOAT:
+		return VK_FORMAT_R64G64B64_SFLOAT;
+	case SPV_REFLECT_FORMAT_R64G64B64A64_UINT:
+		return VK_FORMAT_R64G64B64A64_UINT;
+	case SPV_REFLECT_FORMAT_R64G64B64A64_SINT:
+		return VK_FORMAT_R64G64B64A64_SINT;
+	case SPV_REFLECT_FORMAT_R64G64B64A64_SFLOAT:
+		return VK_FORMAT_R64G64B64A64_SFLOAT;
+	}
+	return VK_FORMAT_UNDEFINED;
+}
+
+void ShaderVulkanReflection::setupVertexInput(const SpvReflectInterfaceVariable* a_variable)
+{
+	m_optVertexAttribInput = VkVertexInputAttributeDescription{
+		.location = a_variable->location,
+		.binding = 0,
+		.format = convert(a_variable->format),
+		.offset = 0
+	};
+}
+
+void setupComputeInput(const SpvReflectInterfaceVariable* a_variable)
+{
+	//
+}
 
 void ShaderVulkanReflection::setupInputBindings()
 {
 	std::vector<SpvReflectInterfaceVariable*> bindingInReflect;
-	if (SPV_REFLECT_RESULT_SUCCESS != enumerateEx(&spvReflectEnumerateInputVariables, bindingInReflect, SPV_REFLECT_RESULT_SUCCESS, &m_shaderModule))
+	if (SPV_REFLECT_RESULT_SUCCESS != enumerateEx(&spvReflectEnumerateInputVariables, bindingInReflect, SPV_REFLECT_RESULT_SUCCESS, &m_shaderReflectModule))
 	{
 		// todo
 	}
@@ -80,7 +176,7 @@ void ShaderVulkanReflection::setupInputBindings()
 void ShaderVulkanReflection::setupOutputBindings()
 {
 	std::vector<SpvReflectInterfaceVariable*> bindingOutReflect;
-	if (SPV_REFLECT_RESULT_SUCCESS != enumerateEx(&spvReflectEnumerateOutputVariables, bindingOutReflect, SPV_REFLECT_RESULT_SUCCESS, &m_shaderModule))
+	if (SPV_REFLECT_RESULT_SUCCESS != enumerateEx(&spvReflectEnumerateOutputVariables, bindingOutReflect, SPV_REFLECT_RESULT_SUCCESS, &m_shaderReflectModule))
 	{
 		// todo
 	}
@@ -100,7 +196,7 @@ void ShaderVulkanReflection::setupOutputBindings()
 void ShaderVulkanReflection::setupUniformBinding()
 {
 	std::vector<SpvReflectDescriptorBinding*> bindingReflect;// (bindCount);
-	if (SPV_REFLECT_RESULT_SUCCESS != enumerateEx(&spvReflectEnumerateDescriptorBindings, bindingReflect, SPV_REFLECT_RESULT_SUCCESS, &m_shaderModule))
+	if (SPV_REFLECT_RESULT_SUCCESS != enumerateEx(&spvReflectEnumerateDescriptorBindings, bindingReflect, SPV_REFLECT_RESULT_SUCCESS, &m_shaderReflectModule))
 	{
 		// todo
 	}
@@ -123,7 +219,7 @@ void ShaderVulkanReflection::setupUniformBinding()
 void ShaderVulkanReflection::setupPushConstants()
 {
 	std::vector<SpvReflectBlockVariable*> pushConst;
-	if (SPV_REFLECT_RESULT_SUCCESS != enumerateEx(&spvReflectEnumeratePushConstantBlocks, pushConst, SPV_REFLECT_RESULT_SUCCESS, &m_shaderModule))
+	if (SPV_REFLECT_RESULT_SUCCESS != enumerateEx(&spvReflectEnumeratePushConstantBlocks, pushConst, SPV_REFLECT_RESULT_SUCCESS, &m_shaderReflectModule))
 	{
 		// todo
 	}
@@ -146,16 +242,23 @@ void ShaderVulkanReflection::setupPushConstants()
 	}
 }
 
-ShaderVulkanReflection::ShaderVulkanReflection(const Binary& a_data, const ShaderDescription& a_description) : 
+ShaderVulkanReflection::ShaderVulkanReflection(VkDevice a_device, const Binary& a_data, const ShaderDescription& a_description) :
 	m_shaderStage{ a_description.shaderStage }
 {
-	SpvReflectResult result = spvReflectCreateShaderModule(
-		a_data.size(), a_data.data(), &m_shaderModule);
-
-	if (result != SPV_REFLECT_RESULT_SUCCESS)
+	if (SPV_REFLECT_RESULT_SUCCESS != spvReflectCreateShaderModule(
+		a_data.size(), a_data.data(), &m_shaderReflectModule))
 	{
 		// todo error
 	}
+
+	
+	if (VkShaderModuleCreateInfo moduleCreateInfo = initShaderModuleCreateInfo(a_data); 
+		VK_SUCCESS != vkCreateShaderModule(a_device, &moduleCreateInfo, nullptr, &m_shaderModule))
+	{
+		// todo error
+	}
+
+	m_stageCreateInfo = initShaderStageCreateInfo(m_shaderStage, m_shaderModule);
 
 	switch (m_shaderStage)
 	{
@@ -178,5 +281,5 @@ ShaderVulkanReflection::ShaderVulkanReflection(const Binary& a_data, const Shade
 
 ShaderVulkanReflection::~ShaderVulkanReflection()
 {
-	spvReflectDestroyShaderModule(&m_shaderModule);
+	spvReflectDestroyShaderModule(&m_shaderReflectModule);
 }

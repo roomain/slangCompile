@@ -18,6 +18,7 @@ public:
 
 private slots:
     void onOpen();
+    void onItemSelected();
 
 private:
     Ui::ResourceExplorerClass ui;
@@ -44,9 +45,14 @@ private:
     };
 
     void loadResource();
-    void addShader(const ShaderDescription& a_desc, const ShaderReflection& a_shader);
-    void setup(const SpvReflectDescriptorBinding& a_binding, QTreeWidgetItem* pParent);
-    void setup(const SpvReflectInterfaceVariable& a_var, QTreeWidgetItem* pParent);
-    void setup(const SpvReflectBlockVariable& a_pushConst, QTreeWidgetItem* pParent);
+    void addShader(const ShaderDescription* a_desc, const ShaderReflection& a_shader);
+    void setup(const SpvReflectDescriptorBinding* a_binding, QTreeWidgetItem* pParent);
+    void setup(const SpvReflectInterfaceVariable* a_var, QTreeWidgetItem* pParent);
+    void setup(const SpvReflectBlockVariable* a_pushConst, QTreeWidgetItem* pParent);
+
+    [[nodiscard]] const ShaderReflection* getReflection(QTreeWidgetItem* pItem)const;
+    void display(const SpvReflectDescriptorBinding* a_binding)const;
+    void display(const SpvReflectInterfaceVariable* a_var)const;
+    void display(const SpvReflectBlockVariable* a_pushConst)const;
 };
 

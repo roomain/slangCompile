@@ -17,21 +17,26 @@ struct ShaderDescription;
 class ShaderVulkanReflection
 {
 private:
-	SpvReflectShaderModule m_shaderModule;
+	SpvReflectShaderModule m_shaderReflectModule;
+	VkShaderModule m_shaderModule;
+	VkPipelineShaderStageCreateInfo m_stageCreateInfo;
 	VkShaderStageFlagBits m_shaderStage;
-	std::optional<VkPipelineVertexInputStateCreateInfo> m_optVertexInput;	/*!< vertex input*/
-	std::vector<VkDescriptorSetLayoutBinding> m_uniformBindings;			/*!< uniform bindings*/
-	std::optional<VkPushConstantRange> m_optPushConstant;					/*!< push constant*/
-	std::optional<VkPipelineColorBlendStateCreateInfo> m_optFragOutput;		/*!< fagment shader output*/
+	std::optional<VkVertexInputAttributeDescription> m_optVertexAttribInput;	/*!< vertex input attribute*/
+	std::optional<VkPipelineVertexInputStateCreateInfo> m_optVertexInput;		/*!< vertex input*/
+	std::vector<VkDescriptorSetLayoutBinding> m_uniformBindings;				/*!< uniform bindings*/
+	std::optional<VkPushConstantRange> m_optPushConstant;						/*!< push constant*/
+	std::optional<VkPipelineColorBlendStateCreateInfo> m_optFragOutput;			/*!< fagment shader output*/
 
 	void setupInputBindings();
 	void setupOutputBindings();
 	void setupUniformBinding();
 	void setupPushConstants();
+	void setupVertexInput(const SpvReflectInterfaceVariable* a_variable);
+	void setupComputeInput(const SpvReflectInterfaceVariable* a_variable);
 
 public:
 	ShaderVulkanReflection() = delete;
-	explicit ShaderVulkanReflection(const Binary& a_data, const ShaderDescription& a_description);
+	explicit ShaderVulkanReflection(VkDevice a_device, const Binary& a_data, const ShaderDescription& a_description);
 	~ShaderVulkanReflection();
 	[[nodiscard]] constexpr VkShaderStageFlagBits shaderStage()const
 	{

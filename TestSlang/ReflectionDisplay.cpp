@@ -168,6 +168,8 @@
 	return display;
 }
 
+
+
 [[nodiscard]] std::string to_string(const SpvStorageClass a_storage)
 {
 	switch (a_storage)
