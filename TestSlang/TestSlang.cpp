@@ -39,6 +39,9 @@ const std::vector<std::string> g_shaderExt = {
 class ResourcesLogging : public IResourcesLogging
 {
 public:
+	ResourcesLogging() = default;
+	~ResourcesLogging() = default;
+
 	void logCompileError(const std::string& a_message) override
 	{
 		std::cerr << "Compile Error: " << a_message << "\n";

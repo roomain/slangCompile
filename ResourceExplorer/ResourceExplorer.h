@@ -19,6 +19,7 @@ public:
 private slots:
     void onOpen();
     void onItemSelected();
+    void onFilter(const QString&);
 
 private:
     Ui::ResourceExplorerClass ui;

@@ -125,7 +125,8 @@ ResourceExplorer::ResourceExplorer(QWidget *parent)
     ui.setupUi(this);
     QObject::connect(ui.actionOpen, &QAction::triggered, this, &ResourceExplorer::onOpen);
     QObject::connect(ui.actionClose, &QAction::triggered, this, &ResourceExplorer::close);
-    QObject::connect(ui.twShaderData, &QTreeWidget::itemSelectionChanged, this, &ResourceExplorer::onItemSelected);
+    QObject::connect(ui.twShaderData, &QTreeWidget::itemSelectionChanged, this, &ResourceExplorer::onItemSelected); 
+    QObject::connect(ui.lEdtFilter, &QLineEdit::textChanged, this, &ResourceExplorer::onFilter);
     m_codec.decode = deserialize;
     m_codec.encode = serialize;
 }
@@ -140,6 +141,16 @@ void ResourceExplorer::onOpen()
     {
         m_resources = std::make_unique<Resource<ShaderDescription>>(file.toStdString(), 1, m_codec);
         loadResource();
+    }
+}
+
+void ResourceExplorer::onFilter(const QString& a_filter)
+{
+    const int topCount = ui.twShaderData->topLevelItemCount();
+    for (int index = 0; index < topCount; ++index)
+    {
+        auto item = ui.twShaderData->topLevelItem(index);
+        item->setHidden(!item->text(0).contains(a_filter, Qt::CaseInsensitive) && !a_filter.isEmpty());
     }
 }
 
@@ -183,6 +194,14 @@ void ResourceExplorer::onItemSelected()
                 break;
             }
         }
+        else if(int index = ui.twShaderData->indexOfTopLevelItem(selectedItems[0]); index >= 0)
+        {
+            ui.tbWData->setColumnCount(1);
+            ui.tbWData->setRowCount(1);
+            auto bin = m_resources->read(index);
+            QString source(bin.data());
+            ui.tbWData->setItem(0, 0, new QTableWidgetItem(source));
+        }
     }
 }
 
@@ -202,13 +221,17 @@ const ResourceExplorer::ShaderReflection* ResourceExplorer::getReflection(QTreeW
 void ResourceExplorer::display(const SpvReflectDescriptorBinding* a_binding)const
 {
     ui.tbWData->setColumnCount(2);
-    ui.tbWData->setRowCount(3);
-    ui.tbWData->setItem(0, 0, new QTableWidgetItem("Binding"));
-    ui.tbWData->setItem(0, 1, new QTableWidgetItem(QString("%1").arg(a_binding->binding)));
-    ui.tbWData->setItem(1, 0, new QTableWidgetItem("Set"));
-    ui.tbWData->setItem(1, 1, new QTableWidgetItem(QString("%1").arg(a_binding->set)));
-    ui.tbWData->setItem(2, 0, new QTableWidgetItem("Type"));
-    ui.tbWData->setItem(2, 1, new QTableWidgetItem(toQString(a_binding->descriptor_type)));
+    ui.tbWData->setRowCount(4);
+
+    ui.tbWData->setItem(0, 0, new QTableWidgetItem("Object Type"));
+    ui.tbWData->setItem(0, 1, new QTableWidgetItem("SpvReflectDescriptorBinding"));
+
+    ui.tbWData->setItem(1, 0, new QTableWidgetItem("Binding"));
+    ui.tbWData->setItem(1, 1, new QTableWidgetItem(QString("%1").arg(a_binding->binding)));
+    ui.tbWData->setItem(2, 0, new QTableWidgetItem("Set"));
+    ui.tbWData->setItem(2, 1, new QTableWidgetItem(QString("%1").arg(a_binding->set)));
+    ui.tbWData->setItem(3, 0, new QTableWidgetItem("Type"));
+    ui.tbWData->setItem(3, 1, new QTableWidgetItem(toQString(a_binding->descriptor_type)));
 }
 
 void ResourceExplorer::display(const SpvReflectInterfaceVariable* a_var)const
@@ -216,6 +239,10 @@ void ResourceExplorer::display(const SpvReflectInterfaceVariable* a_var)const
     ui.tbWData->setColumnCount(2);
     ui.tbWData->setRowCount(1);
     int iCount = 0;
+    ui.tbWData->setItem(iCount, 0, new QTableWidgetItem("Object Type"));
+    ui.tbWData->setItem(iCount, 1, new QTableWidgetItem("SpvReflectInterfaceVariable"));
+    ++iCount;
+    ui.tbWData->setRowCount(iCount + 1);
     ui.tbWData->setItem(iCount, 0, new QTableWidgetItem("Location"));
     ui.tbWData->setItem(iCount, 1, new QTableWidgetItem(QString("%1").arg(a_var->location)));
     ++iCount;
@@ -256,11 +283,13 @@ void ResourceExplorer::display(const SpvReflectInterfaceVariable* a_var)const
 void ResourceExplorer::display(const SpvReflectBlockVariable* a_pushConst)const
 {
     ui.tbWData->setColumnCount(2);
-    ui.tbWData->setRowCount(2);
-    ui.tbWData->setItem(0, 0, new QTableWidgetItem("Size"));
-    ui.tbWData->setItem(0, 1, new QTableWidgetItem(QString("%1").arg(a_pushConst->size)));
-    ui.tbWData->setItem(1, 0, new QTableWidgetItem("Padded Size"));
-    ui.tbWData->setItem(1, 1, new QTableWidgetItem(QString("%1").arg(a_pushConst->padded_size)));
+    ui.tbWData->setRowCount(3);
+    ui.tbWData->setItem(0, 0, new QTableWidgetItem("Object Type"));
+    ui.tbWData->setItem(0, 1, new QTableWidgetItem("SpvReflectBlockVariable"));
+    ui.tbWData->setItem(1, 0, new QTableWidgetItem("Size"));
+    ui.tbWData->setItem(1, 1, new QTableWidgetItem(QString("%1").arg(a_pushConst->size)));
+    ui.tbWData->setItem(2, 0, new QTableWidgetItem("Padded Size"));
+    ui.tbWData->setItem(2, 1, new QTableWidgetItem(QString("%1").arg(a_pushConst->padded_size)));
 }
 
 void ResourceExplorer::loadResource()

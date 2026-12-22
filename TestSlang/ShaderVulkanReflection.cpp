@@ -4,6 +4,11 @@
 #include "VulkanPipelineInitializer.h"
 #include "ShaderDataDescription.h"
 
+#define LOG_REFLECT(message) \
+if(s_Logger) \
+	s_Logger(#message, std::source_location::current());
+
+
 
 [[nodiscard]] constexpr VkDescriptorType convert(const SpvReflectDescriptorType a_reflectDesc)
 {
@@ -121,84 +126,66 @@
 	return VK_FORMAT_UNDEFINED;
 }
 
-void ShaderVulkanReflection::setupVertexInput(const SpvReflectInterfaceVariable* a_variable)
+
+template<typename Fun>
+void process(const std::vector<SpvReflectInterfaceVariable*>& a_variables, Fun a_fun)
 {
-	m_optVertexAttribInput = VkVertexInputAttributeDescription{
-		.location = a_variable->location,
-		.binding = 0,
-		.format = convert(a_variable->format),
-		.offset = 0
-	};
+	for (auto pBindingReflect : a_variables)
+	{
+		if (pBindingReflect->name == nullptr || !std::string(pBindingReflect->name).empty() && pBindingReflect->built_in < 0)
+			a_fun(pBindingReflect);		
+	}
 }
 
-void setupComputeInput(const SpvReflectInterfaceVariable* a_variable)
+void ShaderVulkanReflection::setupVertexInput(const SpvReflectInterfaceVariable* a_variable)
+{
+	if (a_variable->storage_class != SpvStorageClassOutput)
+	{
+		m_vertexAttribInput.emplace_back(VkVertexInputAttributeDescription{
+			.location = a_variable->location,
+			.binding = 0,
+			.format = convert(a_variable->format),
+			.offset = 0
+			});
+	}
+}
+
+void ShaderVulkanReflection::setupComputeInput(const SpvReflectInterfaceVariable* a_variable)
 {
 	//
 }
 
-void ShaderVulkanReflection::setupInputBindings()
+void ShaderVulkanReflection::setupBindings()
 {
 	std::vector<SpvReflectInterfaceVariable*> bindingInReflect;
 	if (SPV_REFLECT_RESULT_SUCCESS != enumerateEx(&spvReflectEnumerateInputVariables, bindingInReflect, SPV_REFLECT_RESULT_SUCCESS, &m_shaderReflectModule))
 	{
-		// todo
+		LOG_REFLECT("Can't get reflect variables")
 	}
 
 	if (!bindingInReflect.empty())
 	{
-		if (m_shaderStage == VK_SHADER_STAGE_VERTEX_BIT)
+		switch (m_shaderStage)
 		{
-			VkPipelineVertexInputStateCreateInfo input = createPipelineVertexInputState();
-			for (auto pBindingReflect : bindingInReflect)
-			{
-				if (pBindingReflect->name == nullptr || !std::string(pBindingReflect->name).empty() && pBindingReflect->built_in < 0)
-				{
-					//
-				}
-			}
-		}
-		else
-		{
-			// todo
-			for (auto pBindingReflect : bindingInReflect)
-			{
-				if (pBindingReflect->name == nullptr || !std::string(pBindingReflect->name).empty() && pBindingReflect->built_in < 0)
-				{
-					//
-				}
-			}
-		}
-
-		
-	}
-}
-
-void ShaderVulkanReflection::setupOutputBindings()
-{
-	std::vector<SpvReflectInterfaceVariable*> bindingOutReflect;
-	if (SPV_REFLECT_RESULT_SUCCESS != enumerateEx(&spvReflectEnumerateOutputVariables, bindingOutReflect, SPV_REFLECT_RESULT_SUCCESS, &m_shaderReflectModule))
-	{
-		// todo
-	}
-
-	if (!bindingOutReflect.empty())
-	{
-		for (auto pBindingReflect : bindingOutReflect)
-		{
-			if (pBindingReflect->name == nullptr || !std::string(pBindingReflect->name).empty() && pBindingReflect->built_in < 0)
-			{
-				//
-			}
+		case VK_SHADER_STAGE_VERTEX_BIT:
+			process(bindingInReflect, std::bind_front(&ShaderVulkanReflection::setupVertexInput, this));
+			break;
+		case VK_SHADER_STAGE_COMPUTE_BIT:
+			process(bindingInReflect, std::bind_front(&ShaderVulkanReflection::setupComputeInput, this));
+			break;
+		default:
+			break;
 		}
 	}
 }
+
 
 void ShaderVulkanReflection::setupUniformBinding()
 {
 	std::vector<SpvReflectDescriptorBinding*> bindingReflect;// (bindCount);
 	if (SPV_REFLECT_RESULT_SUCCESS != enumerateEx(&spvReflectEnumerateDescriptorBindings, bindingReflect, SPV_REFLECT_RESULT_SUCCESS, &m_shaderReflectModule))
 	{
-		// todo
+		LOG_REFLECT("Can't get reflect bindings")
 	}
 
 	if (!bindingReflect.empty())
@@ -221,7 +208,7 @@ void ShaderVulkanReflection::setupPushConstants()
 	std::vector<SpvReflectBlockVariable*> pushConst;
 	if (SPV_REFLECT_RESULT_SUCCESS != enumerateEx(&spvReflectEnumeratePushConstantBlocks, pushConst, SPV_REFLECT_RESULT_SUCCESS, &m_shaderReflectModule))
 	{
-		// todo
+		LOG_REFLECT("Can't get reflect push constant")
 	}
 
 	if (!pushConst.empty())
@@ -232,7 +219,7 @@ void ShaderVulkanReflection::setupPushConstants()
 			if (pBindingReflect->name == nullptr || !std::string(pBindingReflect->name).empty())
 			{
 
-				VkPushConstantRange pushConstant{
+				m_optPushConstant = VkPushConstantRange{
 					.stageFlags = static_cast<VkShaderStageFlags>(m_shaderStage),
 					.offset = 0,
 					.size = pBindingReflect->size
@@ -248,33 +235,21 @@ ShaderVulkanReflection::ShaderVulkanReflection(VkDevice a_device, const Binary& 
 	if (SPV_REFLECT_RESULT_SUCCESS != spvReflectCreateShaderModule(
 		a_data.size(), a_data.data(), &m_shaderReflectModule))
 	{
-		// todo error
+		LOG_REFLECT("Can't create reflection module")
+		return;
 	}
 
 	
 	if (VkShaderModuleCreateInfo moduleCreateInfo = initShaderModuleCreateInfo(a_data); 
 		VK_SUCCESS != vkCreateShaderModule(a_device, &moduleCreateInfo, nullptr, &m_shaderModule))
 	{
-		// todo error
+		LOG_REFLECT("Can't create shader module")
+		return;
 	}
 
 	m_stageCreateInfo = initShaderStageCreateInfo(m_shaderStage, m_shaderModule);
 
-	switch (m_shaderStage)
-	{
-	case VK_SHADER_STAGE_VERTEX_BIT:
-	case VK_SHADER_STAGE_COMPUTE_BIT:
-		setupInputBindings();
-		break;
-
-	case VK_SHADER_STAGE_FRAGMENT_BIT:
-		setupOutputBindings();
-		break;
-
-	default:
-		break;
-	}
-
+	setupBindings();
 	setupUniformBinding();
 	setupPushConstants();
 }
