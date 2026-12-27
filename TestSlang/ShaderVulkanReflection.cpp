@@ -152,7 +152,15 @@ void ShaderVulkanReflection::setupVertexInput(const SpvReflectInterfaceVariable*
 
 void ShaderVulkanReflection::setupComputeInput(const SpvReflectInterfaceVariable* a_variable)
 {
-	//
+	if (a_variable->storage_class != SpvStorageClassOutput)
+	{
+		//m_uniformBindings.emplace_back(VkDescriptorSetLayoutBinding{
+		//	.location = a_variable->location,
+		//	.binding = 0,
+		//	.format = convert(a_variable->format),
+		//	.offset = 0
+		//	});
+	}
 }
 
 void ShaderVulkanReflection::setupBindings()

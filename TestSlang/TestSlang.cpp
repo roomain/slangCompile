@@ -80,7 +80,7 @@ int main()
 	shaderRes.addCompiler<ShaderSlangCompiler>(".slang");
 
 	std::chrono::time_point<std::chrono::steady_clock> start = std::chrono::steady_clock::now();
-	shaderRes.update(logger, path.string() + R"(\..\shader_diff)", g_shaderExt);
+	shaderRes.update(logger, path.string() + R"(\..\shader_diff)");
 	auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
 	std::cout << "\n\nUpdate duration: " << duration << "ms\n\n\n";
 

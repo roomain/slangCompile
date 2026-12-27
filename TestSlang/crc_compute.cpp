@@ -1,5 +1,6 @@
 #include "crc_compute.h"
 #include <fstream>
+#include <vector>
 #include <filesystem>
 #include <crc32c/crc32c.h>
 
@@ -25,5 +26,20 @@ FileCRCMap getCRCs(const std::string& a_directory, const std::vector<std::string
                 FileInfo{ entry.path(), computeCRC(entry.path().string()) });
         }
     }
+    return crcMap;
+}
+
+FileCRCMap getCRCs(const std::vector<std::string>& a_files, const std::vector<std::string>& a_extensions)
+{
+    FileCRCMap crcMap;
+    for (const auto& file : a_files)
+    {
+        std::filesystem::path resourceFile(file);
+        if(std::ranges::find(a_extensions, resourceFile.extension()) != a_extensions.cend())
+            crcMap.try_emplace(resourceFile.filename().string(),
+                FileInfo{ resourceFile, computeCRC(file) });
+
+    }
+
     return crcMap;
 }
